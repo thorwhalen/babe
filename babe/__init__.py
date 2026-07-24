@@ -1,3 +1,11 @@
+"""Data access and analysis of baby names statistics.
+
+Provides :class:`UsNames`, a lazy interface over the US Social Security
+Administration's "names by state" dataset (fetched and cached on first
+access), exposing national/state popularity series and gender-based
+name analytics.
+"""
+
 from io import BytesIO
 from functools import lru_cache, cached_property
 from collections import defaultdict, Counter
@@ -133,7 +141,20 @@ class UsNames:
         return min(years), max(years)
 
     def name_kind(self, name):
-        """Returns a kind for the name: 'name' or 'name_g'"""
+        """Returns a kind for the name: 'name' or 'name_g'.
+
+        A plain name is classified as ``'name'``, while a gender-qualified
+        name (suffixed with ``_M`` or ``_F``) is classified as ``'name_g'``.
+        This is a pure string check that needs no data to be loaded.
+
+        >>> names = UsNames()
+        >>> names.name_kind('Alice')
+        'name'
+        >>> names.name_kind('Alice_F')
+        'name_g'
+        >>> names.name_kind('John_M')
+        'name_g'
+        """
         if name[-2:] in {'_M', '_F'}:
             return 'name_g'
         else:
