@@ -168,7 +168,7 @@ You can use `resolve_name_g` to get the `name_g` corresponding to a name as long
 
 
 ```python
-d.resolve_name_g('Cora')
+d.resolve_name_g("Cora")
 ```
 
 
@@ -181,7 +181,7 @@ d.resolve_name_g('Cora')
 
 ```python
 try:
-    d.resolve_name_g('Vanessa')
+    d.resolve_name_g("Vanessa")
 except AssertionError as e:
     print(e)
 ```
@@ -222,7 +222,7 @@ This allows one to do things like getting the data for a given state only:
 
 
 ```python
-d.by_state['CA']
+d.by_state["CA"]
 ```
 
 
@@ -248,7 +248,7 @@ d.by_state['CA']
 
 
 ```python
-d.by_state['CA']['Cora_F']  # or d.by_state['CA', 'Cora_F']
+d.by_state["CA"]["Cora_F"]  # or d.by_state['CA', 'Cora_F']
 ```
 
 
@@ -276,7 +276,7 @@ For example, if you're wondering how many little boys were called "Vanessa", and
 
 
 ```python
-d.by_state[:, 'Vanessa_M'] 
+d.by_state[:, "Vanessa_M"]
 ```
 
 
@@ -358,7 +358,7 @@ The interface is as with the `by_state` attribute, but without the state specifi
 
 
 ```python
-d.national.loc['Vanessa_F']
+d.national.loc["Vanessa_F"]
 ```
 
 
@@ -384,7 +384,7 @@ d.national.loc['Vanessa_F']
 
 
 ```python
-d.plot_popularity('Cora');
+d.plot_popularity("Cora")
 ```
 
 
@@ -395,7 +395,7 @@ d.plot_popularity('Cora');
 
 
 ```python
-d.plot_popularity('Cora', 'GA');
+d.plot_popularity("Cora", "GA")
 ```
 
 
@@ -406,7 +406,7 @@ d.plot_popularity('Cora', 'GA');
 
 
 ```python
-d.plot_popularity(['Cora', 'Vanessa_F']);
+d.plot_popularity(["Cora", "Vanessa_F"])
 ```
 
 
@@ -417,7 +417,7 @@ d.plot_popularity(['Cora', 'Vanessa_F']);
 
 
 ```python
-d.plot_popularity('Cora', ['CA', 'GA']);
+d.plot_popularity("Cora", ["CA", "GA"])
 ```
 
 
@@ -428,7 +428,7 @@ d.plot_popularity('Cora', ['CA', 'GA']);
 
 
 ```python
-d.plot_popularity(['Cora', 'Vanessa_F'], ['CA', 'GA']);
+d.plot_popularity(["Cora", "Vanessa_F"], ["CA", "GA"])
 ```
 
 
@@ -468,7 +468,7 @@ d.femininity_of_name.iloc[12000:12010]
 
 
 ```python
-d.femininity_of_name.plot(figsize=(17, 5), ylabel='femininity');
+d.femininity_of_name.plot(figsize=(17, 5), ylabel="femininity")
 ```
 
 
@@ -501,7 +501,7 @@ d.masculinity_of_name.iloc[19000:19010]
 
 
 ```python
-d.masculinity_of_name.plot(figsize=(17, 5), ylabel='masculinity');
+d.masculinity_of_name.plot(figsize=(17, 5), ylabel="masculinity")
 ```
 
 
@@ -551,7 +551,7 @@ print(f"There are {len(t[t > 0])} (gender-)ambiguous names")
 
 ```python
 t = d.ambiguity_of_name
-t[t > 0].plot(figsize=(17, 5), ylabel='gender-ambiguity');
+t[t > 0].plot(figsize=(17, 5), ylabel="gender-ambiguity")
 ```
 
 
@@ -564,7 +564,7 @@ t[t > 0].plot(figsize=(17, 5), ylabel='gender-ambiguity');
 ```python
 t = list(d.ambiguous_names)
 print(f"{len(t)} (gender-)ambiguous names:")
-print(*t[:9], '...', sep=', ')
+print(*t[:9], "...", sep=", ")
 ```
 
     3090 (gender-)ambiguous names:

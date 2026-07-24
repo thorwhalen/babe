@@ -55,48 +55,53 @@ class UsNames:
     @cached_property
     def _names_by_us_states_store(self):
         g = Graze()
-        names_by_us_states = filt_iter(FilesOfZip(BytesIO(g[self.us_names_src_url])),
-                                       filt=lambda x: x.endswith('.TXT'))
+        names_by_us_states = filt_iter(
+            FilesOfZip(BytesIO(g[self.us_names_src_url])),
+            filt=lambda x: x.endswith(".TXT"),
+        )
         return wrap_kvs(
             names_by_us_states,
-            obj_of_data=lambda data: pd.read_csv(BytesIO(data),
-                                                 header=None,
-                                                 names=['state', 'gender', 'year', 'name', 'popularity']),
+            obj_of_data=lambda data: pd.read_csv(
+                BytesIO(data),
+                header=None,
+                names=["state", "gender", "year", "name", "popularity"],
+            ),
             key_of_id=lambda _id: _id[:-4],
-            id_of_key=lambda _id: _id + '.TXT'
+            id_of_key=lambda _id: _id + ".TXT",
         )
 
     @cached_property
     def data(self):
         df = pd.concat(self._names_by_us_states_store.values())
-        df['name_g'] = df['name'] + '_' + df['gender']
+        df["name_g"] = df["name"] + "_" + df["gender"]
         return df
         # return df.set_index(['state', 'name_g', 'year'])
 
     @cached_property
     def by_state(self):
-        return self.data.set_index(['state', 'name_g', 'year'])['popularity']
+        return self.data.set_index(["state", "name_g", "year"])["popularity"]
 
     @cached_property
     def national(self):
-        df = (self.data
-              .groupby(['name_g', 'year'])
-              .sum()
-              )
+        df = self.data.groupby(["name_g", "year"]).sum()
 
-        return df['popularity']
+        return df["popularity"]
 
     @cached_property
     def all_time_national(self):
-        return self.national.reset_index()[['name_g', 'popularity']].groupby('name_g').sum()['popularity']
+        return (
+            self.national.reset_index()[["name_g", "popularity"]]
+            .groupby("name_g")
+            .sum()["popularity"]
+        )
 
     @cached_property
     def names(self):
-        return set(self.data['name'].values)
+        return set(self.data["name"].values)
 
     @cached_property
     def name_gs(self):
-        return set(self.data['name_g'].values)
+        return set(self.data["name_g"].values)
 
     @cached_property
     def name_gs_of_name(self):
@@ -121,23 +126,33 @@ class UsNames:
 
     @cached_property
     def femininity_of_name(self):
-        return pd.Series({name_g: v.get('F', 0) / (v.get('F', 0) + v.get('M', 0))
-                          for name_g, v in self.gender_count_of_name.items()}).sort_values()
+        return pd.Series(
+            {
+                name_g: v.get("F", 0) / (v.get("F", 0) + v.get("M", 0))
+                for name_g, v in self.gender_count_of_name.items()
+            }
+        ).sort_values()
 
     @cached_property
     def masculinity_of_name(self):
-        return pd.Series({name_g: v.get('M', 0) / (v.get('F', 0) + v.get('M', 0))
-                          for name_g, v in self.gender_count_of_name.items()}).sort_values()
+        return pd.Series(
+            {
+                name_g: v.get("M", 0) / (v.get("F", 0) + v.get("M", 0))
+                for name_g, v in self.gender_count_of_name.items()
+            }
+        ).sort_values()
 
     @cached_property
     def ambiguity_of_name(self):
-        return 2 * (pd.concat([self.femininity_of_name, self.masculinity_of_name], axis=1)
-                    .min(axis=1)
-                    .sort_values(ascending=False))
+        return 2 * (
+            pd.concat([self.femininity_of_name, self.masculinity_of_name], axis=1)
+            .min(axis=1)
+            .sort_values(ascending=False)
+        )
 
     @cached_property
     def year_range(self):
-        years = set(self.data['year'])
+        years = set(self.data["year"])
         return min(years), max(years)
 
     def name_kind(self, name):
@@ -155,16 +170,16 @@ class UsNames:
         >>> names.name_kind('John_M')
         'name_g'
         """
-        if name[-2:] in {'_M', '_F'}:
-            return 'name_g'
+        if name[-2:] in {"_M", "_F"}:
+            return "name_g"
         else:
-            return 'name'
+            return "name"
 
     def name_is_ambiguous(self, name):
         """Returns True iff the name can be both genders"""
         return (
-                self.name_kind(name) == 'name'  # is not a name_g
-                and len(self.name_gs_of_name[name]) > 1  # and can have several genders
+            self.name_kind(name) == "name"  # is not a name_g
+            and len(self.name_gs_of_name[name]) > 1  # and can have several genders
         )
 
     @cached_property
@@ -174,10 +189,12 @@ class UsNames:
     def resolve_name_g(self, name):
         """Returns the name_g corresponding to name (or raises an Assertion error if name can't be resolved)"""
         name_kind = self.name_kind(name)
-        if name_kind == 'name':
+        if name_kind == "name":
             assert name in self.names, f"I don't have that name in my data: {name}"
             name_gs_for_name = self.name_gs_of_name[name]
-            assert len(name_gs_for_name) == 1, f"The {name} can be used for both genders. Specify {name}_F or {name}_M"
+            assert len(name_gs_for_name) == 1, (
+                f"The {name} can be used for both genders. Specify {name}_F or {name}_M"
+            )
             name_g, *_ = name_gs_for_name
         else:
             assert name in self.name_gs, f"I don't have that name in my data: {name}"
@@ -185,27 +202,44 @@ class UsNames:
 
         return name_g
 
-    def plot_popularity(self, name, state=None, style='-o', figsize=(17, 4), grid=True, xlim=(1900, 2020), **kwargs):
+    def plot_popularity(
+        self,
+        name,
+        state=None,
+        style="-o",
+        figsize=(17, 4),
+        grid=True,
+        xlim=(1900, 2020),
+        **kwargs,
+    ):
         plot_kwargs = dict(figsize=figsize, style=style, grid=grid, xlim=xlim, **kwargs)
         if isinstance(name, str):
             name = [name]
         name_gs = list(map(self.resolve_name_g, name))
 
         if state is None:
-            t = self.national.loc[name_gs].reset_index().pivot(index='year', columns='name_g', values='popularity')
+            t = (
+                self.national.loc[name_gs]
+                .reset_index()
+                .pivot(index="year", columns="name_g", values="popularity")
+            )
             title = f"Number of babies named {', '.join(name_gs)} (nationally)"
         else:
             if isinstance(state, str):
                 state = [state]
             else:
-                state = list(state)  # to make sure it's a list, so it's interpreted as a multi-select
+                state = list(
+                    state
+                )  # to make sure it's a list, so it's interpreted as a multi-select
             t = self.by_state.loc[state, name_gs].reset_index()
             if len(name) == 1:
-                t = t.pivot(index='year', columns='state', values='popularity')
+                t = t.pivot(index="year", columns="state", values="popularity")
             elif len(state) == 1:
-                t = t.pivot(index='year', columns='name_d', values='popularity')
+                t = t.pivot(index="year", columns="name_d", values="popularity")
             else:
-                t = t.pivot(index='year', columns=['name_g', 'state'], values='popularity')
+                t = t.pivot(
+                    index="year", columns=["name_g", "state"], values="popularity"
+                )
             title = f"Number of babies named {', '.join(name_gs)} in {', '.join(state)}"
 
         return t.plot(title=title, **plot_kwargs)
